@@ -6,6 +6,7 @@ import Header from "../../components/Header";
 import AssignmentActions from "./AssignmentActions";
 import CreateTaskButton from "./CreateTaskButton";
 import type { WorkSession } from "@/lib/analysis-schema";
+import type { Task } from "@prisma/client";
 
 export const dynamic = "force-dynamic";
 
@@ -193,7 +194,7 @@ export default async function AssignmentDetailPage({
               Tasks (mock)
             </h2>
             <ul className="space-y-2">
-              {assignment.tasks.map((task) => (
+              {assignment.tasks.map((task: Task) => (
                 <li
                   key={task.id}
                   className="rounded-md border border-slate-200 p-3"

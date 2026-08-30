@@ -1,12 +1,17 @@
 import Link from "next/link";
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { formatDate } from "@/lib/format";
 import Header from "./components/Header";
 
 export const dynamic = "force-dynamic";
 
+type AssignmentRow = Prisma.AssignmentGetPayload<{
+  include: { course: true; analysis: true };
+}>;
+
 export default async function DashboardPage() {
-  const assignments = await prisma.assignment.findMany({
+  const assignments: AssignmentRow[] = await prisma.assignment.findMany({
     include: { course: true, analysis: true },
     orderBy: { dueDate: "asc" },
   });
@@ -33,7 +38,7 @@ export default async function DashboardPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {assignments.map((assignment) => (
+              {assignments.map((assignment: AssignmentRow) => (
                 <tr key={assignment.id} className="hover:bg-slate-50">
                   <td className="px-4 py-3 align-top text-slate-600">
                     {assignment.course.courseCode}
