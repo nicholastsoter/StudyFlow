@@ -3,8 +3,9 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 model Course {
@@ -33,14 +34,14 @@ model AIAnalysis {
   assignment            Assignment @relation(fields: [assignmentId], references: [id])
   assignmentId          String     @unique
   summary               String
-  requirements          String
+  requirements          Json
   estimatedMinutes      Int
   difficulty            Int
   assignmentType        String
   confidence            Float
-  assumptions           String
+  assumptions           Json
   recommendedStartDate  DateTime
-  workSessions          String
+  workSessions          Json
   createdAt             DateTime   @default(now())
 }
 

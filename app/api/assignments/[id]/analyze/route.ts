@@ -31,37 +31,27 @@ export async function POST(
 
   const data = result.data;
 
+  const requirements = {
+    whatYouNeedToDo: data.whatYouNeedToDo,
+    requirements: data.requirements,
+  };
+
+  const analysisFields = {
+    summary: data.summary,
+    requirements,
+    estimatedMinutes: data.estimatedMinutes,
+    difficulty: data.difficulty,
+    assignmentType: data.assignmentType,
+    confidence: data.confidence,
+    assumptions: data.assumptions,
+    recommendedStartDate: new Date(data.recommendedStartDate),
+    workSessions: data.workSessions,
+  };
+
   const analysis = await prisma.aIAnalysis.upsert({
     where: { assignmentId: assignment.id },
-    create: {
-      assignmentId: assignment.id,
-      summary: data.summary,
-      requirements: JSON.stringify({
-        whatYouNeedToDo: data.whatYouNeedToDo,
-        requirements: data.requirements,
-      }),
-      estimatedMinutes: data.estimatedMinutes,
-      difficulty: data.difficulty,
-      assignmentType: data.assignmentType,
-      confidence: data.confidence,
-      assumptions: JSON.stringify(data.assumptions),
-      recommendedStartDate: new Date(data.recommendedStartDate),
-      workSessions: JSON.stringify(data.workSessions),
-    },
-    update: {
-      summary: data.summary,
-      requirements: JSON.stringify({
-        whatYouNeedToDo: data.whatYouNeedToDo,
-        requirements: data.requirements,
-      }),
-      estimatedMinutes: data.estimatedMinutes,
-      difficulty: data.difficulty,
-      assignmentType: data.assignmentType,
-      confidence: data.confidence,
-      assumptions: JSON.stringify(data.assumptions),
-      recommendedStartDate: new Date(data.recommendedStartDate),
-      workSessions: JSON.stringify(data.workSessions),
-    },
+    create: { assignmentId: assignment.id, ...analysisFields },
+    update: analysisFields,
   });
 
   return NextResponse.json({ analysis });

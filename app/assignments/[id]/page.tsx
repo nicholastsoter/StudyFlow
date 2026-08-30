@@ -28,16 +28,16 @@ export default async function AssignmentDetailPage({
   if (!assignment) notFound();
 
   const parsedRequirements = assignment.analysis
-    ? (JSON.parse(assignment.analysis.requirements) as {
+    ? (assignment.analysis.requirements as unknown as {
         whatYouNeedToDo: string[];
         requirements: string[];
       })
     : null;
   const assumptions = assignment.analysis
-    ? (JSON.parse(assignment.analysis.assumptions) as string[])
+    ? (assignment.analysis.assumptions as unknown as string[])
     : [];
   const workSessions = assignment.analysis
-    ? (JSON.parse(assignment.analysis.workSessions) as WorkSession[])
+    ? (assignment.analysis.workSessions as unknown as WorkSession[])
     : [];
 
   return (
