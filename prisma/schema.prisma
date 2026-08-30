@@ -1,0 +1,57 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Course {
+  id          String       @id @default(cuid())
+  name        String
+  courseCode  String
+  assignments Assignment[]
+  createdAt   DateTime     @default(now())
+}
+
+model Assignment {
+  id              String       @id @default(cuid())
+  course          Course       @relation(fields: [courseId], references: [id])
+  courseId        String
+  name            String
+  description     String
+  dueDate         DateTime
+  pointsPossible  Int
+  analysis        AIAnalysis?
+  tasks           Task[]
+  createdAt       DateTime     @default(now())
+}
+
+model AIAnalysis {
+  id                    String     @id @default(cuid())
+  assignment            Assignment @relation(fields: [assignmentId], references: [id])
+  assignmentId          String     @unique
+  summary               String
+  requirements          String
+  estimatedMinutes      Int
+  difficulty            Int
+  assignmentType        String
+  confidence            Float
+  assumptions           String
+  recommendedStartDate  DateTime
+  workSessions          String
+  createdAt             DateTime   @default(now())
+}
+
+model Task {
+  id               String     @id @default(cuid())
+  assignment       Assignment @relation(fields: [assignmentId], references: [id])
+  assignmentId     String
+  title            String
+  notes            String
+  dueDate          DateTime
+  estimatedMinutes Int
+  completed        Boolean    @default(false)
+  createdAt        DateTime   @default(now())
+}
