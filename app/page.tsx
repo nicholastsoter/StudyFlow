@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { formatDate } from "@/lib/format";
 import Header from "./components/Header";
+import DbErrorNotice from "./components/DbErrorNotice";
 
 export const dynamic = "force-dynamic";
 
@@ -11,10 +12,20 @@ type AssignmentRow = Prisma.AssignmentGetPayload<{
 }>;
 
 export default async function DashboardPage() {
-  const assignments: AssignmentRow[] = await prisma.assignment.findMany({
-    include: { course: true, analysis: true },
-    orderBy: { dueDate: "asc" },
-  });
+  let assignments: AssignmentRow[];
+  try {
+    assignments = await prisma.assignment.findMany({
+      include: { course: true, analysis: true },
+      orderBy: { dueDate: "asc" },
+    });
+  } catch (error) {
+    return (
+      <div className="flex flex-1 flex-col">
+        <Header />
+        <DbErrorNotice error={error} />
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-1 flex-col">

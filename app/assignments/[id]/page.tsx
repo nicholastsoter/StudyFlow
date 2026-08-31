@@ -1,14 +1,20 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { formatDate, formatDateTime, formatMinutes, difficultyLabel, typeLabel } from "@/lib/format";
 import Header from "../../components/Header";
+import DbErrorNotice from "../../components/DbErrorNotice";
 import AssignmentActions from "./AssignmentActions";
 import CreateTaskButton from "./CreateTaskButton";
 import type { WorkSession } from "@/lib/analysis-schema";
 import type { Task } from "@prisma/client";
 
 export const dynamic = "force-dynamic";
+
+type AssignmentDetail = Prisma.AssignmentGetPayload<{
+  include: { course: true; analysis: true; tasks: true };
+}>;
 
 export default async function AssignmentDetailPage({
   params,
@@ -17,14 +23,24 @@ export default async function AssignmentDetailPage({
 }) {
   const { id } = await params;
 
-  const assignment = await prisma.assignment.findUnique({
-    where: { id },
-    include: {
-      course: true,
-      analysis: true,
-      tasks: { orderBy: { createdAt: "desc" } },
-    },
-  });
+  let assignment: AssignmentDetail | null;
+  try {
+    assignment = await prisma.assignment.findUnique({
+      where: { id },
+      include: {
+        course: true,
+        analysis: true,
+        tasks: { orderBy: { createdAt: "desc" } },
+      },
+    });
+  } catch (error) {
+    return (
+      <div className="flex flex-1 flex-col">
+        <Header />
+        <DbErrorNotice error={error} />
+      </div>
+    );
+  }
 
   if (!assignment) notFound();
 
